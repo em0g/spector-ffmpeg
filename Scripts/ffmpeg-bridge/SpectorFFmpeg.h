@@ -137,7 +137,8 @@ SPECTOR_FFMPEG_EXPORT void spector_ffmpeg_audio_decoder_flush(SpectorFFmpegAudio
 // MARK: Video (ADR 0068)
 
 /// The video codecs the engine decodes with FFmpeg: those the platform has
-/// no decoder for (ADR 0034, ADR 0068).
+/// no decoder for (ADR 0034, ADR 0068), and H.264 where its decoder is too
+/// slow for interlaced pictures (ADR 0131).
 typedef enum {
     /// MPEG-1 video (ISO/IEC 11172-2).
     SpectorFFmpegVideoCodecMPEG1 = 1,
@@ -155,6 +156,10 @@ typedef enum {
     /// container's height the decoder tells a field from a frame, and with
     /// the FourCC (`MJPG`) the order of a field pair (ADR 0087).
     SpectorFFmpegVideoCodecMJPEG = 5,
+    /// H.264 (ITU-T H.264, ISO/IEC 14496-10), in 4:2:0 at 8 bits: interlaced
+    /// H.264 on the Apple TV HD (ADR 0131). Its configuration is the `avcC`
+    /// record, and its samples' NAL units are prefixed with their lengths.
+    SpectorFFmpegVideoCodecH264 = 6,
 } SpectorFFmpegVideoCodec;
 
 /// `spector_ffmpeg_video_decoder_receive` and
@@ -214,8 +219,9 @@ typedef struct SpectorFFmpegVideoDecoder SpectorFFmpegVideoDecoder;
 /// `codec_tag` is the container's FourCC (a `BITMAPINFOHEADER`'s
 /// compression, as FFmpeg's `MKTAG` packs it), and `width` and `height` the
 /// picture size it gives; 0 where it gives none. MS-MPEG-4 v3 needs the
-/// size. `threads` is the number of slice threads, at least one; the decoder
-/// never uses frame threads, which hold pictures back (ADR 0068).
+/// size. `threads` is the number of threads, at least one: slice threads,
+/// as frame threads hold pictures back (ADR 0068), except for H.264, which
+/// takes frame threads, as measured on the Apple TV HD (ADR 0131).
 SPECTOR_FFMPEG_EXPORT SpectorFFmpegVideoDecoder *spector_ffmpeg_video_decoder_create(
     SpectorFFmpegVideoCodec codec, const uint8_t *extradata, int32_t extradata_size, uint32_t codec_tag,
     int32_t width, int32_t height, int32_t threads);

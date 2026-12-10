@@ -44,8 +44,9 @@ BUNDLE_ID="app.spector.engine.ffmpeg"
 # its Advanced Simple Profile (ADR 0077); it brings FFmpeg's H.263 code with it.
 # `msmpeg4v3` is Microsoft's MPEG-4 version 3 (`DIV3`, `MP43`) and `mjpeg`
 # Motion JPEG, from AVI files (ADR 0087, step 5), which no Apple platform
-# decodes as AVI stores them.
-DECODERS="mp1,mp2,dca,truehd,vorbis,opus,mpeg1video,mpeg2video,mpeg4,msmpeg4v3,mjpeg"
+# decodes as AVI stores them. `h264` is H.264, for interlaced H.264 on the
+# Apple TV HD, whose VideoToolbox does not decode it in time (ADR 0131).
+DECODERS="mp1,mp2,dca,truehd,vorbis,opus,mpeg1video,mpeg2video,mpeg4,msmpeg4v3,mjpeg,h264"
 # Parsers decode nothing: the bridge asks the `dca` parser for a DTS frame's
 # profile, so that it refuses DTS Express before decoding it (ADR 0034).
 PARSERS="dca"
