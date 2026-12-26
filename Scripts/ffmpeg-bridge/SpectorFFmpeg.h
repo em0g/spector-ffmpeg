@@ -160,6 +160,9 @@ typedef enum {
     /// H.264 on the Apple TV HD (ADR 0131). Its configuration is the `avcC`
     /// record, and its samples' NAL units are prefixed with their lengths.
     SpectorFFmpegVideoCodecH264 = 6,
+    /// VP9, profiles 0 and 1 (8 bits), in 4:2:0, 4:2:2 or 4:4:4 (ADR 0163).
+    /// It needs no configuration.
+    SpectorFFmpegVideoCodecVP9 = 7,
 } SpectorFFmpegVideoCodec;
 
 /// `spector_ffmpeg_video_decoder_receive` and
@@ -221,7 +224,8 @@ typedef struct SpectorFFmpegVideoDecoder SpectorFFmpegVideoDecoder;
 /// picture size it gives; 0 where it gives none. MS-MPEG-4 v3 needs the
 /// size. `threads` is the number of threads, at least one: slice threads,
 /// as frame threads hold pictures back (ADR 0068), except for H.264, which
-/// takes frame threads, as measured on the Apple TV HD (ADR 0131).
+/// takes frame threads, as measured on the Apple TV HD (ADR 0131), and VP9,
+/// which comes only from files (ADR 0163).
 SPECTOR_FFMPEG_EXPORT SpectorFFmpegVideoDecoder *spector_ffmpeg_video_decoder_create(
     SpectorFFmpegVideoCodec codec, const uint8_t *extradata, int32_t extradata_size, uint32_t codec_tag,
     int32_t width, int32_t height, int32_t threads);

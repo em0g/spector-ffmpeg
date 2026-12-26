@@ -289,6 +289,7 @@ SpectorFFmpegVideoDecoder *spector_ffmpeg_video_decoder_create(
     case SpectorFFmpegVideoCodecMSMPEG4V3: id = AV_CODEC_ID_MSMPEG4V3; break;
     case SpectorFFmpegVideoCodecMJPEG: id = AV_CODEC_ID_MJPEG; break;
     case SpectorFFmpegVideoCodecH264: id = AV_CODEC_ID_H264; break;
+    case SpectorFFmpegVideoCodecVP9: id = AV_CODEC_ID_VP9; break;
     default: return NULL;
     }
     if (extradata_size < 0 || (extradata_size > 0 && extradata == NULL) || threads < 1 || width < 0 || height < 0)
@@ -304,7 +305,10 @@ SpectorFFmpegVideoDecoder *spector_ffmpeg_video_decoder_create(
         // Slice threads: a frame thread holds a picture back, which live
         // cannot afford (ADR 0068). H.264 takes frame threads, one picture
         // more: on the Apple TV HD two kept 1080i at its rate (ADR 0131).
-        result->context->thread_type = id == AV_CODEC_ID_H264 ? FF_THREAD_FRAME : FF_THREAD_SLICE;
+        // So does VP9, which comes only from files: its slice threads share
+        // out tile columns, which many files have one of (ADR 0163).
+        result->context->thread_type =
+            id == AV_CODEC_ID_H264 || id == AV_CODEC_ID_VP9 ? FF_THREAD_FRAME : FF_THREAD_SLICE;
         result->context->thread_count = threads;
         // What FFmpeg's AVI demuxer gives a decoder from the stream's
         // BITMAPINFOHEADER.
